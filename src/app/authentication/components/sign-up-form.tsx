@@ -75,7 +75,7 @@ const SignUpForm = () => {
             toast.error(
               "Este email já está cadastrado. Por favor, use outro email.",
             );
-            form.setError("email", {
+          return  form.setError("email", {
               type: "manual",
               message:
                 "Este email já está cadastrado. Por favor, use outro email.",

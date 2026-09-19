@@ -1,6 +1,8 @@
-"use client"
+"use client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { authClient } from "@/lib/auth-client";
 
 const formSchema = z.object({
   email: z.string().email("Por favor, insira um email válido."),
@@ -30,6 +33,7 @@ const formSchema = z.object({
 type FormVlaue = z.infer<typeof formSchema>;
 
 const SignInform = () => {
+  const router = useRouter();
   const form = useForm<FormVlaue>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -38,9 +42,34 @@ const SignInform = () => {
     },
   });
 
-  function onSubmit(values: FormVlaue) {
-    console.log("FORMULÁRIO VÁLIDO ENVIADO!");
-    console.log(values);
+  async function onSubmit(values: FormVlaue) {
+    await authClient.signIn.email({
+      email: values.email,
+      password: values.password,
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/");
+        },
+        onError: (ctx) => {
+          const invalidCredentials =
+            ctx.error.message === "Invalid email or password";
+          const message = invalidCredentials
+            ? "E-mail ou senha inválidos."
+            : (ctx.error.message ?? "Não foi possível entrar.")
+          if (invalidCredentials) {
+            form.setError("email", {
+              type: "manual",
+              message,
+            });
+            form.setError("password", {
+              type: "manual",
+              message,
+            });
+          }
+          toast.error(message);
+        },
+      },
+    });
   }
 
   return (
@@ -90,7 +119,9 @@ const SignInform = () => {
               />
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full">Entrar</Button>
+              <Button type="submit" className="w-full">
+                Entrar
+              </Button>
             </CardFooter>
           </form>
         </Form>
