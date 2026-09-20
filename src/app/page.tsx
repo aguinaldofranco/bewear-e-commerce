@@ -39,6 +39,18 @@ export default async function Home() {
           />
         </div>
 
+<div className="flex flex-col space-y-6">
+    <h3 className="px-5 font-semibold "> Marcas parceiras</h3>
+        <div className="flex w-full gap-4 overflow-x-auto px-5 [&::-webkit-scrollbar]:hidden">
+          <Image src="/adidas.png" alt="adidas" width={200} height={100} />
+          <Image src="/nike.png" alt="nike" width={200} height={100} />
+          <Image src="/puma.png" alt="puma" width={200} height={100} />
+          <Image src="/newbalance.png" alt="New Balance" width={200} height={100}
+          />
+        </div>
+</div>
+
+
         <ProductList title="Produtos mais vendidos" products={products} />
 
         <div className="px-5">
