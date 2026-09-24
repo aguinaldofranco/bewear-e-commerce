@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,20 +9,22 @@ interface ProductItemProps {
   product: typeof productTable.$inferSelect & {
     variants: (typeof productVariantTable.$inferSelect)[];
   };
+  textContainerClasseName?: string;
 }
 
-const ProductItem = ({ product }: ProductItemProps) => {
+const ProductItem = ({ product, textContainerClasseName }: ProductItemProps) => {
   const firstVariant = product.variants[0];
   return (
     <Link href="/" className="flex flex-col gap-4">
       <Image
         src={firstVariant.imageUrl}
         alt={firstVariant.name}
-        width={200}
-        height={200}
-        className="rounded-3xl"
+        width={0}
+        height={0}
+        sizes="100vw"
+        className="w-full h-auto rounded-3xl"
       />
-      <div className="flex max-w-[200px] flex-col gap-1">
+      <div className={cn("flex max-w-[200px] flex-col gap-1", textContainerClasseName)}>
         <p className="truncate text-sm font-medium">{product.name}</p>
         <p className="text-muted-foreground truncate text-xs font-medium">
           {product.description}
