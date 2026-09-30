@@ -10,6 +10,7 @@ import { db } from "@/db";
 import { productTable, productVariantTable } from "@/db/schema";
 import formatCentsToAO from "@/helpers/money";
 
+import ProductAction from "./componets/product-action";
 import VarianteSelector from "./componets/variant-selector";
 
 interface ProductVariantPageProps {
@@ -50,7 +51,7 @@ const ProductvariantPage = async ({ params }: ProductVariantPageProps) => {
         />
 
         <VarianteSelector selectedVariantSlug={productVariant.slug}  variants={productVariant.product.variants}/>
-
+        <ProductAction/>
         <h2 className="text-lg font-semibold">{productVariant.product.name}</h2>
         <h3 className="text-muted-foreground text-sm">
           {productVariant.name}{" "}
