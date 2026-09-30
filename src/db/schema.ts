@@ -24,6 +24,10 @@ export const userTable = pgTable("user", {
     .notNull(),
 });
 
+export const userRelations = relations(userTable, ({many})=>({
+  shippingAddresses: many(shippingAdressTable)
+}))
+
 export const sessionTable = pgTable("session", {
   id: text("id").primaryKey(),
   expiresAt: timestamp("expires_at").notNull(),
@@ -120,3 +124,25 @@ export const productVariantRelations = relations(
     }),
   }),
 );
+
+export const shippingAdressTable = pgTable("shipping_adress", {
+  id: uuid().primaryKey().defaultRandom(),
+  userId: text("user_id").notNull().references(()=> userTable.id, {onDelete:"cascade"}),
+  recipientName: text().notNull(),
+  street: text().notNull(),
+  number: text().notNull(),
+  complement: text(),
+  city: text().notNull(),
+  state: text().notNull(),
+  neighbordhood: text().notNull(),
+  zipCode: text().notNull(),
+  country: text().notNull(),
+  phone: text().notNull(),
+  email: text().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow()
+})  
+
+export const shippingAddressrelations = relations(shippingAdressTable, ({one})=>({user: one(userTable, {
+  fields: [shippingAdressTable.userId],
+  references: [userTable.id]
+})}))
