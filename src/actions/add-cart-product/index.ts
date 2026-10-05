@@ -45,15 +45,15 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
   if (cartItem) {
     await db
       .update(cartItemTable)
-      .set({
-        quantity: cartItem.quantity + data.quantity,
-      })
+      .set({ quantity: cartItem.quantity + data.quantity })
       .where(eq(cartItemTable.id, cartItem.id));
     return;
   }
-  await db.insert(cartItemTable).values({
-    cartId,
-    productVariantId: data.productVariantId,
-    quantity: data.quantity,
-  });
+  await db
+    .insert(cartItemTable)
+    .values({
+      cartId,
+      productVariantId: data.productVariantId,
+      quantity: data.quantity,
+    });
 };
