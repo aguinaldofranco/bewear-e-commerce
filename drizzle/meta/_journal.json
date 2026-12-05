@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795890844510,
+      "tag": "0000_new_stellaris",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795935135921,
+      "tag": "0001_remove-cpf-fields",
+      "breakpoints": true
+    }
+  ]
+}

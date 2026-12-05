@@ -17,6 +17,7 @@ import {
   SheetTrigger,
 } from "../ui/sheet";
 import CartItem from "./cart-item";
+import Link from "next/link";
 
 export default function Cart() {
   const { data: cart } = useQuery({
@@ -79,8 +80,9 @@ export default function Cart() {
                 <p>Total</p>
                 <p>{formatCentsToAO(cart?.totalPriceInCents ?? 0)}</p>
               </div>
-
-              <Button className="mt-5 rounded-full">Finalizar compra</Button>
+              <Button className="mt-5 rounded-full" asChild>
+              <Link href="/cart/identification">Finalizar compra</Link>
+              </Button>
             </div>
           )}
         </div>
