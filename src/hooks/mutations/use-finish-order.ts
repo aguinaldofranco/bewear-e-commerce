@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-
-
-import { getUseCartQueryKey } from "../queries/use-cart";
 import { finishOrder } from "@/actions/finish-order";
 
-export const getUseFinishOrderMutationKey = () => ["finish-order"];
+import { getUseCartQueryKey } from "../queries/use-cart";
+
+export const getUseFinishOrderMutationKey = () => ["finish-order"] as const;
 
 export const useFinishOrder = () => {
   const queryClient = useQueryClient();
@@ -15,7 +14,7 @@ export const useFinishOrder = () => {
       await finishOrder();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getUseCartQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getUseCartQueryKey });
     },
   });
 };
