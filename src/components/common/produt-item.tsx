@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { productTable, productVariantTable } from "@/db/schema";
-import formatCentsToAO from "@/helpers/money";
+import formatCentsToUSD from "@/helpers/money";
 
 interface ProductItemProps {
   product: typeof productTable.$inferSelect & {
@@ -41,7 +41,7 @@ const ProductItem = ({
           {product.description}
         </p>
         <p className="truncate text-sm font-semibold">
-          {formatCentsToAO(firstVariant.priceInCents)}
+          {formatCentsToUSD(firstVariant.priceInCents)}
         </p>
       </div>
     </Link>

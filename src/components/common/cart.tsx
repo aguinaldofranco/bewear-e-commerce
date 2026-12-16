@@ -7,7 +7,7 @@ import getCart from "@/actions/get-cart";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import formatCentsToAO from "@/helpers/money";
+import formatCentsToUSD from "@/helpers/money";
 
 import {
   Sheet,
@@ -64,7 +64,7 @@ export default function Cart() {
 
               <div className="flex items-center justify-between text-xs font-medium">
                 <p>Subtotal</p>
-                <p>{formatCentsToAO(cart?.totalPriceInCents ?? 0)}</p>
+                <p>{formatCentsToUSD(cart?.totalPriceInCents ?? 0)}</p>
               </div>
 
               <Separator />
@@ -78,7 +78,7 @@ export default function Cart() {
 
               <div className="flex items-center justify-between text-xs font-medium">
                 <p>Total</p>
-                <p>{formatCentsToAO(cart?.totalPriceInCents ?? 0)}</p>
+                <p>{formatCentsToUSD(cart?.totalPriceInCents ?? 0)}</p>
               </div>
               <Button className="mt-5 rounded-full" asChild>
               <Link href="/cart/identification">Finalizar compra</Link>

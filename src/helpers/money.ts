@@ -1,8 +1,8 @@
-const formatCentsToAO = (cents: number) => {
+const formatCentsToUSD = (cents: number) => {
     return (cents / 100).toLocaleString('pt-AO', {
         style: 'currency',
-        currency: 'AOA'
+        currency: 'USD'
     });
 };
 
-export default formatCentsToAO;
+export default formatCentsToUSD;

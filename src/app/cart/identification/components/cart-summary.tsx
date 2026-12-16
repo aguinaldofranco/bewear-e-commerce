@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import formatCentsToAO from "@/helpers/money";
+import formatCentsToUSD from "@/helpers/money";
 
 interface CartSummaryProps {
   subtotalInCents: number;
@@ -44,7 +44,7 @@ const CartSummary = ({
             </div>
           </div>
           <p className="shrink-0 text-sm font-medium">
-            {formatCentsToAO(product.priceInCents * product.quantity)}
+            {formatCentsToUSD(product.priceInCents * product.quantity)}
           </p>
         </div>
       ))}
@@ -52,7 +52,7 @@ const CartSummary = ({
       <div className="space-y-2 border-t pt-4 text-sm">
         <div className="flex justify-between">
           <span>Subtotal</span>
-          <span>{formatCentsToAO(subtotalInCents)}</span>
+          <span>{formatCentsToUSD(subtotalInCents)}</span>
         </div>
         <div className="flex justify-between">
           <span>Entrega</span>
@@ -60,7 +60,7 @@ const CartSummary = ({
         </div>
         <div className="flex justify-between font-semibold">
           <span>Total</span>
-          <span>{formatCentsToAO(totalInCents)}</span>
+          <span>{formatCentsToUSD(totalInCents)}</span>
         </div>
       </div>
     </CardContent>

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { addProductToCart } from "@/actions/add-cart-product";
 import { decreaseCartProductQuantity } from "@/actions/decrease-cart-product-quantity";
 import { removeProductFromCart } from "@/actions/remove-cart-product";
-import formatCentsToAO from "@/helpers/money";
+import formatCentsToUSD from "@/helpers/money";
 
 import { Button } from "../ui/button";
 
@@ -112,7 +112,7 @@ const CartItem = ({
           <TrashIcon />
         </Button>
         <p className="text-sm font-bold">
-          {formatCentsToAO(productVariantPriceInCents)}
+          {formatCentsToUSD(productVariantPriceInCents)}
         </p>
       </div>
     </div>

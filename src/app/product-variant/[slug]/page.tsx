@@ -7,7 +7,7 @@ import { Header } from "@/components/common/header";
 import ProductList from "@/components/common/product-list";
 import { db } from "@/db";
 import { productTable, productVariantTable } from "@/db/schema";
-import formatCentsToAO from "@/helpers/money";
+import formatCentsToUSD from "@/helpers/money";
 
 import ProductActions from "./componets/product-actions";
 import VariantSelector from "./componets/variant-selector";
@@ -68,7 +68,7 @@ const ProductVariantPage = async ({ params }: ProductVariantPageProps) => {
             {productVariant.name}
           </h3>
           <h3 className="text-lg font-semibold">
-            {formatCentsToAO(productVariant.priceInCents)}
+            {formatCentsToUSD(productVariant.priceInCents)}
           </h3>
         </div>
 
