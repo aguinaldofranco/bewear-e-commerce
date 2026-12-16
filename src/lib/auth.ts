@@ -21,4 +21,5 @@ export const auth = betterAuth({
   user: { modelName: "userTable" },
   session: { modelName: "sessionTable" },
   account: { modelName: "accountTable" },
+  verification: { modelName: "verificationTable" },
 });
