@@ -1,71 +1,69 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import { loadStripe } from "@stripe/stripe-js";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
+import createCheckoutSession from "@/actions/create-checkout-session";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { useFinishOrder } from "@/hooks/mutations/use-finish-order";
 
 const FinishOrderButton = () => {
-  const [successDialogIsOpen, setSuccessDialogIsOpen] = useState(false);
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const finishOrderMutation = useFinishOrder();
-  const handleFinishOrder = () => {
-    finishOrderMutation.mutate();
-    setSuccessDialogIsOpen(true);
-  };
-  return (
-    <>
-      <Button
-        className="w-full rounded-full"
-        size="lg"
-        onClick={handleFinishOrder}
-        disabled={finishOrderMutation.isPending}
-      >
-        {finishOrderMutation.isPending && (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        )}
-        Finalizar compra
-      </Button>
-      <Dialog open={successDialogIsOpen} onOpenChange={setSuccessDialogIsOpen}>
-        <DialogContent className="text-center">
-          <Image
-            src="/illustration.svg"
-            alt="Success"
-            width={300}
-            height={300}
-            className="mx-auto"
-          />
-          <DialogTitle className="mt-4 text-2xl">Pedido efetuado!</DialogTitle>
-          <DialogDescription className="font-medium">
-            Seu pedido foi efetuado com sucesso. Você pode acompanhar o status
-            na seção de “Meus Pedidos”.
-          </DialogDescription>
+  const handleFinishOrder = async () => {
+    setIsSubmitting(true);
+    try {
+      const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+      if (!publishableKey?.startsWith("pk_")) {
+        throw new Error(
+          "Stripe publishable key is invalid. Configure a key that starts with pk_.",
+        );
+      }
 
-          <DialogFooter>
-            <Button className="rounded-full" size="lg">
-              Ver meus pedidos
-            </Button>
-            <Button
-              className="rounded-full"
-              variant="outline"
-              size="lg"
-              asChild
-            >
-              <Link href="/">Voltar para a loja</Link>
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      const { orderId } = await finishOrderMutation.mutateAsync();
+      const checkoutSession = await createCheckoutSession({ orderId });
+      const stripe = await loadStripe(publishableKey);
+      if (!stripe) {
+        throw new Error("Failed to load Stripe");
+      }
+
+      const result = await stripe.redirectToCheckout({
+        sessionId: checkoutSession.id,
+      });
+      if (result?.error) {
+        throw result.error;
+      }
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message.includes("Shipping address not found")
+      ) {
+        toast.error("Selecione uma morada de entrega para continuar.");
+        router.push("/cart/identification");
+        return;
+      }
+
+      console.error(error);
+      toast.error("Não foi possível iniciar o pagamento. Tente novamente.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Button
+      className="w-full rounded-full"
+      size="lg"
+      onClick={handleFinishOrder}
+      disabled={isSubmitting}
+    >
+      {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+      Finalizar compra
+    </Button>
   );
 };
 
