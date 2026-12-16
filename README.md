@@ -2,7 +2,7 @@
 
 🇦🇴 [Leia em português](./README.pt.md)
 
-An online store built with Next.js, featuring a shopping cart, delivery address management and order checkout. It is designed for customers in Angola: prices in **Kwanza (AOA)**, phone numbers in the **Angolan format**, addresses organised by **province**, and payments through an **Angolan payment gateway**, [AppyPay](https://app.appypay.co.ao/).
+An online store built with Next.js, featuring a shopping cart, delivery address management and order checkout. It is designed for customers in Angola: prices in **US dollars (USD)**, phone numbers in the **Angolan format**, addresses organised by **province**, and payments through **Stripe**.
 
 ## What it does
 
@@ -11,8 +11,8 @@ The customer goes through the following flow:
 1. **Browses categories**, opens a product variant page and adds it to the cart.
 2. **Signs in** to save the cart and addresses.
 3. **Identifies themselves and chooses a delivery address**: creates a new address or selects a saved one. The form validates name, email, phone number, postal code, street address, number, neighbourhood, city and province.
-4. **Reviews the order summary** with amounts in Kwanza.
-5. **Pays for the order** through the Angolan gateway AppyPay, using the local payment methods the platform provides.
+4. **Reviews the order summary** with amounts in US dollars.
+5. **Pays for the order** through Stripe.
 6. **Receives a confirmation**, and the order is saved in the database with the chosen address and the payment status.
 
 ## Technical highlights
@@ -22,7 +22,7 @@ The customer goes through the following flow:
 - **Addresses adapted to Angola.** The address schema uses an Angolan phone number, postal code and province, with no fields that do not apply.
 - **Cart and address data with TanStack Query.** Hooks are split into `queries` (reads) and `mutations` (writes), and the UI reflects changes without reloading the page.
 - **Typed database with Drizzle ORM.** Tables, relations and queries are typed end to end with TypeScript.
-- **Local payments with AppyPay.** Payment goes through an Angolan gateway that works with payment methods used in the country, such as Multicaixa Express, payment by reference and direct debit.
+- **Stripe payments.** Checkout is processed in USD.
 - **Authentication with Better Auth.**
 - **Centralised currency and phone formatting** in `src/helpers`, so the same format appears throughout the project.
 
@@ -35,7 +35,7 @@ The customer goes through the following flow:
 | Authentication | Better Auth |
 | Forms and validation | React Hook Form, Zod |
 | Server state | TanStack Query |
-| Payments | AppyPay (Angolan gateway) |
+| Payments | Stripe |
 
 ## Project structure
 
@@ -49,7 +49,7 @@ src/
 │   └── product-variant/  Page for each product variant
 ├── components/           Reusable UI components
 ├── db/                   Schema and database connection (Drizzle)
-├── helpers/              Currency (Kwanza), phone number and other utilities
+├── helpers/              Currency (USD), phone number and other utilities
 ├── hooks/
 │   ├── queries/          Data reads (TanStack Query)
 │   └── mutations/        Data writes (TanStack Query)
