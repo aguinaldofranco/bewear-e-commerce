@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ShoppingBasketIcon } from "lucide-react";
+import Link from "next/link";
 
 import getCart from "@/actions/get-cart";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
   SheetTrigger,
 } from "../ui/sheet";
 import CartItem from "./cart-item";
-import Link from "next/link";
 
 export default function Cart() {
   const { data: cart } = useQuery({
