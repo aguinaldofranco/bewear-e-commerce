@@ -9,8 +9,8 @@ import { orderItemTable, orderTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
 import {
-  createCheckoutSessionSchema,
   type CreateCheckoutSessionSchema,
+  createCheckoutSessionSchema,
 } from "./schema";
 
 const createCheckoutSession = async (data: CreateCheckoutSessionSchema) => {
@@ -57,7 +57,7 @@ const createCheckoutSession = async (data: CreateCheckoutSessionSchema) => {
     payment_method_types: ["card"],
     mode: "payment",
     success_url: `${appUrl}/checkout/success`,
-    cancel_url: `${appUrl}/checkout/cancel`,
+    cancel_url: `${appUrl}/checkout/error`,
     metadata: {
       orderId,
     },
