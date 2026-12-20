@@ -1,49 +1,24 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
 
 import { db } from "@/db";
 import { cartTable, orderTable, processedWebhookEventTable } from "@/db/schema";
+import { stripeProvider } from "@/lib/payments/stripe";
 
 export const POST = async (request: Request) => {
-  if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+  const result = await stripeProvider.parseWebhook(request);
+  if (!result.ok) {
     return NextResponse.json(
-      { error: "Stripe webhook is not configured" },
-      { status: 500 },
+      { error: result.error },
+      { status: result.status },
     );
   }
-  const signature = request.headers.get("stripe-signature");
-  if (!signature) {
-    return NextResponse.json(
-      { error: "Missing stripe-signature header" },
-      { status: 400 },
-    );
-  }
-  const text = await request.text();
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  let event: Stripe.Event;
-  try {
-    event = stripe.webhooks.constructEvent(
-      text,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET,
-    );
-  } catch {
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
-  }
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const orderId = session.metadata?.orderId;
-    if (!orderId) {
-      return NextResponse.json(
-        { error: "Missing orderId in session metadata" },
-        { status: 400 },
-      );
-    }
+  if (result.kind === "payment_succeeded") {
+    const { eventId, orderId } = result;
     await db.transaction(async (tx) => {
       const [newEvent] = await tx
         .insert(processedWebhookEventTable)
-        .values({ eventId: event.id, provider: "stripe" })
+        .values({ eventId, provider: stripeProvider.name })
         .onConflictDoNothing()
         .returning({ eventId: processedWebhookEventTable.eventId });
       if (!newEvent) {

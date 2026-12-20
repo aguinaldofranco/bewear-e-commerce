@@ -1,6 +1,10 @@
 import Stripe from "stripe";
 
-import type { CreateCheckoutInput, PaymentProvider } from "./types";
+import type {
+  CreateCheckoutInput,
+  PaymentProvider,
+  WebhookResult,
+} from "./types";
 
 const getStripeClient = () => {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
@@ -43,7 +47,50 @@ const createCheckout = async ({ orderId, items }: CreateCheckoutInput) => {
   return { id: checkoutSession.id };
 };
 
+const parseWebhook = async (request: Request): Promise<WebhookResult> => {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!process.env.STRIPE_SECRET_KEY || !webhookSecret) {
+    return {
+      ok: false,
+      status: 500,
+      error: "Stripe webhook is not configured",
+    };
+  }
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Missing stripe-signature header",
+    };
+  }
+  const payload = await request.text();
+  let event: Stripe.Event;
+  try {
+    event = getStripeClient().webhooks.constructEvent(
+      payload,
+      signature,
+      webhookSecret,
+    );
+  } catch {
+    return { ok: false, status: 400, error: "Invalid signature" };
+  }
+  if (event.type !== "checkout.session.completed") {
+    return { ok: true, eventId: event.id, kind: "ignored" };
+  }
+  const orderId = event.data.object.metadata?.orderId;
+  if (!orderId) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Missing orderId in session metadata",
+    };
+  }
+  return { ok: true, eventId: event.id, kind: "payment_succeeded", orderId };
+};
+
 export const stripeProvider: PaymentProvider = {
   name: "stripe",
   createCheckout,
+  parseWebhook,
 };
