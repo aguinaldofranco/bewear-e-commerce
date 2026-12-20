@@ -15,6 +15,13 @@
       "when": 1795935135921,
       "tag": "0001_remove-cpf-fields",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797765177340,
+      "tag": "0002_cart-unique-constraints",
+      "breakpoints": true
     }
   ]
 }
