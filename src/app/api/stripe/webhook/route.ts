@@ -1,8 +1,6 @@
-import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
-import { db } from "@/db";
-import { cartTable, orderTable, processedWebhookEventTable } from "@/db/schema";
+import { confirmPayment } from "@/lib/payments/confirm-payment";
 import { stripeProvider } from "@/lib/payments/stripe";
 
 export const POST = async (request: Request) => {
@@ -14,29 +12,11 @@ export const POST = async (request: Request) => {
     );
   }
   if (result.kind === "payment_succeeded") {
-    const { eventId, orderId } = result;
-    await db.transaction(async (tx) => {
-      const [newEvent] = await tx
-        .insert(processedWebhookEventTable)
-        .values({ eventId, provider: stripeProvider.name })
-        .onConflictDoNothing()
-        .returning({ eventId: processedWebhookEventTable.eventId });
-      if (!newEvent) {
-        return;
-      }
-      const [order] = await tx
-        .update(orderTable)
-        .set({ status: "paid" })
-        .where(
-          and(eq(orderTable.id, orderId), eq(orderTable.status, "pending")),
-        )
-        .returning({ userId: orderTable.userId });
-      if (!order) {
-        return;
-      }
-      await tx.delete(cartTable).where(eq(cartTable.userId, order.userId));
+    await confirmPayment({
+      provider: stripeProvider.name,
+      eventId: result.eventId,
+      orderId: result.orderId,
     });
   }
-
   return NextResponse.json({ received: true });
 };
