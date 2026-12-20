@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, gt, lte, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import z from "zod";
 
@@ -33,9 +33,19 @@ export const decreaseCartProductQuantity = async (
   if (cartDoesNotBelongToUser) {
     throw new Error("Unauthorized");
   }
-if(cartItem.quantity === 1) {
-    await db.delete(cartItemTable).where(eq(cartItemTable.id, cartItem.id));
-    return
-}
-await db.update(cartItemTable).set({quantity: cartItem.quantity -1}).where(eq(cartItemTable.id, cartItem.id))
+  const [decreased] = await db
+    .update(cartItemTable)
+    .set({ quantity: sql`${cartItemTable.quantity} - 1` })
+    .where(
+      and(eq(cartItemTable.id, cartItem.id), gt(cartItemTable.quantity, 1)),
+    )
+    .returning({ id: cartItemTable.id });
+  if (decreased) {
+    return;
+  }
+  await db
+    .delete(cartItemTable)
+    .where(
+      and(eq(cartItemTable.id, cartItem.id), lte(cartItemTable.quantity, 1)),
+    );
 };
