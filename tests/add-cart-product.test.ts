@@ -74,18 +74,20 @@ describe("adicionar ao carrinho", () => {
   });
 
   it("adicionar o mesmo produto duas vezes em simultâneo soma a quantidade numa só linha", async () => {
-    const user = await signInAs();
-    const { variant } = await createTestVariant();
+    for (let round = 0; round < 5; round++) {
+      const user = await signInAs();
+      const { variant } = await createTestVariant();
 
-    await Promise.all([
-      addProductToCart({ productVariantId: variant.id, quantity: 1 }),
-      addProductToCart({ productVariantId: variant.id, quantity: 1 }),
-    ]);
+      await Promise.all([
+        addProductToCart({ productVariantId: variant.id, quantity: 1 }),
+        addProductToCart({ productVariantId: variant.id, quantity: 1 }),
+      ]);
 
-    expect(await findCartsOfUser(user.id)).toHaveLength(1);
-    const items = await findCartItemsOfUser(user.id);
-    expect(items).toHaveLength(1);
-    expect(items[0].quantity).toBe(2);
+      expect(await findCartsOfUser(user.id)).toHaveLength(1);
+      const items = await findCartItemsOfUser(user.id);
+      expect(items).toHaveLength(1);
+      expect(items[0].quantity).toBe(2);
+    }
   });
 
   it("adicionar um produto não altera o carrinho de outro cliente", async () => {

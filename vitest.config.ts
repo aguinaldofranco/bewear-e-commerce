@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 
 const env: Record<string, string> = {};
 config({ processEnv: env, quiet: true });
-const testDatabaseUrl = env.DATABASE_URL_TEST;
+const testDatabaseUrl = process.env.DATABASE_URL_TEST ?? env.DATABASE_URL_TEST;
 
 if (!testDatabaseUrl) {
   throw new Error(
