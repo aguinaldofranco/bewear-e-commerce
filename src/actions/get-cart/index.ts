@@ -1,5 +1,6 @@
 "use server";
 
+import { sql } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import { db } from "@/db";
@@ -26,7 +27,14 @@ const getCart =  async () => {
     });
 
     if(!cart){
-        const [newCart] = await db.insert(cartTable).values({userId: session.user.id}).returning();
+        const [newCart] = await db
+            .insert(cartTable)
+            .values({ userId: session.user.id })
+            .onConflictDoUpdate({
+                target: cartTable.userId,
+                set: { userId: sql`excluded.user_id` },
+            })
+            .returning();
         return {
             ...newCart,
             items: [],

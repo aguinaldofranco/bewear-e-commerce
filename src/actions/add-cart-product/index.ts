@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import { db } from "@/db";
@@ -24,19 +24,15 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
   if (!productVariant) {
     throw new Error("Product variant not found");
   }
-  const cart = await db.query.cartTable.findFirst({
-    where: (cart, { eq }) => eq(cart.userId, session.user.id),
-  });
-  let cartId = cart?.id;
-  if (!cartId) {
-    const [newCart] = await db
-      .insert(cartTable)
-      .values({
-        userId: session.user.id,
-      })
-      .returning();
-    cartId = newCart.id;
-  }
+  const [cart] = await db
+    .insert(cartTable)
+    .values({ userId: session.user.id })
+    .onConflictDoUpdate({
+      target: cartTable.userId,
+      set: { userId: sql`excluded.user_id` },
+    })
+    .returning({ id: cartTable.id });
+  const cartId = cart.id;
   const cartItem = await db.query.cartItemTable.findFirst({
     where: (cartItem, { and, eq }) =>
       and(
