@@ -40,6 +40,9 @@ const createCheckoutSession = async (data: CreateCheckoutSessionSchema) => {
   if (order.userId !== session.user.id) {
     throw new Error("Unauthorized");
   }
+  if (order.status !== "pending") {
+    throw new Error("Order is not pending");
+  }
 
   const orderItems = await db.query.orderItemTable.findMany({
     where: eq(orderItemTable.orderId, orderId),
@@ -53,27 +56,30 @@ const createCheckoutSession = async (data: CreateCheckoutSessionSchema) => {
 
   const stripe = new Stripe(stripeSecretKey);
 
-  const checkoutSession = await stripe.checkout.sessions.create({
-    payment_method_types: ["card"],
-    mode: "payment",
-    success_url: `${appUrl}/checkout/success`,
-    cancel_url: `${appUrl}/checkout/error`,
-    metadata: {
-      orderId,
-    },
-    line_items: orderItems.map((orderItem) => ({
-      price_data: {
-        currency: "usd",
-        product_data: {
-          name: `${orderItem.productVariant.product.name} - ${orderItem.productVariant.name}`,
-          description: orderItem.productVariant.product.description,
-          images: [orderItem.productVariant.imageUrl],
-        },
-        unit_amount: orderItem.priceInCents,
+  const checkoutSession = await stripe.checkout.sessions.create(
+    {
+      payment_method_types: ["card"],
+      mode: "payment",
+      success_url: `${appUrl}/checkout/success`,
+      cancel_url: `${appUrl}/checkout/error`,
+      metadata: {
+        orderId,
       },
-      quantity: orderItem.quantity,
-    })),
-  });
+      line_items: orderItems.map((orderItem) => ({
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: `${orderItem.productVariant.product.name} - ${orderItem.productVariant.name}`,
+            description: orderItem.productVariant.product.description,
+            images: [orderItem.productVariant.imageUrl],
+          },
+          unit_amount: orderItem.priceInCents,
+        },
+        quantity: orderItem.quantity,
+      })),
+    },
+    { idempotencyKey: `checkout-${orderId}` },
+  );
 
   return { id: checkoutSession.id };
 };

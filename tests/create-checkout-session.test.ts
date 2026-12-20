@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import createCheckoutSession from "@/actions/create-checkout-session";
 import { db } from "@/db";
-import { orderItemTable } from "@/db/schema";
+import { orderItemTable, orderTable } from "@/db/schema";
 
 import { createTestVariant, insertOrder } from "./helpers/db";
 import { createTestUser, signInAs } from "./helpers/session";
@@ -128,5 +129,29 @@ describe("criar a sessão de checkout", () => {
     const result = await createCheckoutSession({ orderId: order.id });
 
     expect(result).toEqual({ id: "cs_test_bewear" });
+  });
+
+  it("recusa uma encomenda que já não está pending", async () => {
+    const user = await signInAs();
+    const { order } = await insertOrderWithItems(user.id);
+    await db
+      .update(orderTable)
+      .set({ status: "paid" })
+      .where(eq(orderTable.id, order.id));
+
+    await expect(createCheckoutSession({ orderId: order.id })).rejects.toThrow(
+      "Order is not pending",
+    );
+    expect(stripeMock.createSession).not.toHaveBeenCalled();
+  });
+
+  it("envia ao Stripe a chave de idempotência checkout-<orderId>", async () => {
+    const user = await signInAs();
+    const { order } = await insertOrderWithItems(user.id);
+
+    await createCheckoutSession({ orderId: order.id });
+
+    const [, options] = stripeMock.createSession.mock.calls[0];
+    expect(options).toEqual({ idempotencyKey: `checkout-${order.id}` });
   });
 });
