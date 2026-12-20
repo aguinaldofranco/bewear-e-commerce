@@ -267,6 +267,12 @@ export const orderRelations = relations(orderTable, ({ one, many }) => ({
   items: many(orderItemTable),
 }));
 
+export const processedWebhookEventTable = pgTable("processed_webhook_event", {
+  eventId: text("event_id").primaryKey(),
+  provider: text().notNull(),
+  processedAt: timestamp("processed_at").notNull().defaultNow(),
+});
+
 export const orderItemTable = pgTable("order_item", {
   id: uuid().primaryKey().defaultRandom(),
   orderId: uuid("order_id")
