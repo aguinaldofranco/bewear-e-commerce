@@ -10,7 +10,7 @@ import { auth } from "@/lib/auth";
 import { AddProductToCartSchema, addProductToCartSchema } from "./schema";
 
 export const addProductToCart = async (data: AddProductToCartSchema) => {
-  addProductToCartSchema.parse(data);
+  const input = addProductToCartSchema.parse(data);
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -19,7 +19,7 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
   }
   const productVariant = await db.query.productVariantTable.findFirst({
     where: (productVariant, { eq }) =>
-      eq(productVariant.id, data.productVariantId),
+      eq(productVariant.id, input.productVariantId),
   });
   if (!productVariant) {
     throw new Error("Product variant not found");
@@ -41,13 +41,13 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
     where: (cartItem, { and, eq }) =>
       and(
         eq(cartItem.cartId, cartId),
-        eq(cartItem.productVariantId, data.productVariantId),
+        eq(cartItem.productVariantId, input.productVariantId),
       ),
   });
   if (cartItem) {
     await db
       .update(cartItemTable)
-      .set({ quantity: cartItem.quantity + data.quantity })
+      .set({ quantity: cartItem.quantity + input.quantity })
       .where(eq(cartItemTable.id, cartItem.id));
     return;
   }
@@ -55,7 +55,7 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
     .insert(cartItemTable)
     .values({
       cartId,
-      productVariantId: data.productVariantId,
-      quantity: data.quantity,
+      productVariantId: input.productVariantId,
+      quantity: input.quantity,
     });
 };

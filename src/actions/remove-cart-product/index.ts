@@ -13,7 +13,7 @@ import { removeProductFromCartSchema } from "./schema";
 export const removeProductFromCart = async (
   data: z.infer<typeof removeProductFromCartSchema>,
 ) => {
-  removeProductFromCartSchema.parse(data);
+  const input = removeProductFromCartSchema.parse(data);
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -21,7 +21,7 @@ export const removeProductFromCart = async (
     throw new Error("Unauthorized");
   }
   const cartItem = await db.query.cartItemTable.findFirst({
-    where: (cartItem, { eq }) => eq(cartItem.id, data.cartItemId),
+    where: (cartItem, { eq }) => eq(cartItem.id, input.cartItemId),
     with: {
       cart: true,
     },

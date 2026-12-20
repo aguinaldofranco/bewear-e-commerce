@@ -13,10 +13,10 @@ import {
   updateCartShippingAddressSchema,
 } from "./schema";
 
-export const updateCartShippingAddress = async ({
-  shippingAddressId,
-}: UpdateCartShippingAddressSchema) => {
-  updateCartShippingAddressSchema.parse({ shippingAddressId });
+export const updateCartShippingAddress = async (
+  data: UpdateCartShippingAddressSchema,
+) => {
+  const { shippingAddressId } = updateCartShippingAddressSchema.parse(data);
 
   const session = await auth.api.getSession({
     headers: await headers(),

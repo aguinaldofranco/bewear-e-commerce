@@ -15,7 +15,7 @@ import {
 export const createShippingAddress = async (
   data: CreateShippingAddressSchema,
 ) => {
-  createShippingAddressSchema.parse(data);
+  const input = createShippingAddressSchema.parse(data);
 
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -29,17 +29,17 @@ export const createShippingAddress = async (
     .insert(shippingAddressTable)
     .values({
       userId: session.user.id,
-      recipientName: data.fullName,
-      street: data.address,
-      number: data.number,
-      complement: data.complement || null,
-      city: data.city,
-      state: data.state,
-      neighborhood: data.neighborhood,
-      zipCode: data.zipCode,
+      recipientName: input.fullName,
+      street: input.address,
+      number: input.number,
+      complement: input.complement || null,
+      city: input.city,
+      state: input.state,
+      neighborhood: input.neighborhood,
+      zipCode: input.zipCode,
       country: "Angola",
-      phone: data.phone,
-      email: data.email,
+      phone: input.phone,
+      email: input.email,
     })
     .returning();
 
