@@ -1,9 +1,9 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
 import { db } from "@/db";
-import { cartTable, orderTable } from "@/db/schema";
+import { cartTable, orderTable, processedWebhookEventTable } from "@/db/schema";
 
 export const POST = async (request: Request) => {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
@@ -41,16 +41,24 @@ export const POST = async (request: Request) => {
       );
     }
     await db.transaction(async (tx) => {
+      const [newEvent] = await tx
+        .insert(processedWebhookEventTable)
+        .values({ eventId: event.id, provider: "stripe" })
+        .onConflictDoNothing()
+        .returning({ eventId: processedWebhookEventTable.eventId });
+      if (!newEvent) {
+        return;
+      }
       const [order] = await tx
         .update(orderTable)
         .set({ status: "paid" })
-        .where(eq(orderTable.id, orderId))
+        .where(
+          and(eq(orderTable.id, orderId), eq(orderTable.status, "pending")),
+        )
         .returning({ userId: orderTable.userId });
       if (!order) {
         return;
       }
-      // Só depois do pagamento confirmado é que o carrinho é apagado
-      // (os itens saem em cascata).
       await tx.delete(cartTable).where(eq(cartTable.userId, order.userId));
     });
   }
