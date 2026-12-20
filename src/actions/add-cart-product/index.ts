@@ -1,6 +1,6 @@
 "use server";
 
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import { db } from "@/db";
@@ -32,26 +32,15 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
       set: { userId: sql`excluded.user_id` },
     })
     .returning({ id: cartTable.id });
-  const cartId = cart.id;
-  const cartItem = await db.query.cartItemTable.findFirst({
-    where: (cartItem, { and, eq }) =>
-      and(
-        eq(cartItem.cartId, cartId),
-        eq(cartItem.productVariantId, input.productVariantId),
-      ),
-  });
-  if (cartItem) {
-    await db
-      .update(cartItemTable)
-      .set({ quantity: cartItem.quantity + input.quantity })
-      .where(eq(cartItemTable.id, cartItem.id));
-    return;
-  }
   await db
     .insert(cartItemTable)
     .values({
-      cartId,
+      cartId: cart.id,
       productVariantId: input.productVariantId,
       quantity: input.quantity,
+    })
+    .onConflictDoUpdate({
+      target: [cartItemTable.cartId, cartItemTable.productVariantId],
+      set: { quantity: sql`${cartItemTable.quantity} + excluded.quantity` },
     });
 };
