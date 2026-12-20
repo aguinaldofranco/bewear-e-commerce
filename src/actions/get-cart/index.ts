@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { db } from "@/db";
 import { cartTable } from "@/db/schema";
+import { calculateCartTotalInCents } from "@/helpers/cart";
 import { auth } from "@/lib/auth";
 
 
@@ -43,9 +44,7 @@ const getCart =  async () => {
     }
     return {
         ...cart,
-        totalPriceInCents: cart.items.reduce((acc, item) => {
-            return acc + item.productVariant.priceInCents * item.quantity;
-        }, 0)
+        totalPriceInCents: calculateCartTotalInCents(cart.items)
     }
 };
 

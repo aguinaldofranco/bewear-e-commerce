@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 
 import { db } from "@/db";
 import { cartTable, orderItemTable, orderTable } from "@/db/schema";
+import { calculateCartTotalInCents } from "@/helpers/cart";
 import { auth } from "@/lib/auth";
 
 type OrderItemPayload = Omit<typeof orderItemTable.$inferInsert, "orderId">;
@@ -59,10 +60,7 @@ export const finishOrder = async () => {
     if (!shippingAddress) {
       throw new Error("Shipping address not found");
     }
-    const totalPriceInCents = cart.items.reduce(
-      (acc, item) => acc + item.productVariant.priceInCents * item.quantity,
-      0,
-    );
+    const totalPriceInCents = calculateCartTotalInCents(cart.items);
     const itemsPayload: OrderItemPayload[] = cart.items.map((item) => ({
       productVariantId: item.productVariant.id,
       quantity: item.quantity,

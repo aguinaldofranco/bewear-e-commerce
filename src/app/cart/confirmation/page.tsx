@@ -6,6 +6,7 @@ import { Header } from "@/components/common/header";
 import FinishOrderButton from "./components/finish-order-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
+import { calculateCartTotalInCents } from "@/helpers/cart";
 
 
 
@@ -39,10 +40,7 @@ const ConfirmationPage = async () => {
   if (!cart || cart?.items.length === 0) {
     redirect("/");
   }
-  const cartTotalInCents = cart.items.reduce(
-    (acc, item) => acc + item.productVariant.priceInCents * item.quantity,
-    0,
-  );
+  const cartTotalInCents = calculateCartTotalInCents(cart.items);
   if (!cart.shippingAddress) {
     redirect("/cart/identification");
   }
