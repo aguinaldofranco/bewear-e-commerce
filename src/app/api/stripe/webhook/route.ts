@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { confirmPayment } from "@/lib/payments/confirm-payment";
-import { stripeProvider } from "@/lib/payments/stripe";
+import { confirmPayment, stripeProvider } from "@/lib/payments";
 
 export const POST = async (request: Request) => {
   const result = await stripeProvider.parseWebhook(request);

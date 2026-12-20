@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { db } from "@/db";
 import { orderItemTable, orderTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { stripeProvider } from "@/lib/payments/stripe";
+import { paymentProvider } from "@/lib/payments";
 
 import {
   type CreateCheckoutSessionSchema,
@@ -45,7 +45,7 @@ const createCheckoutSession = async (data: CreateCheckoutSessionSchema) => {
     throw new Error("Order has no items");
   }
 
-  return stripeProvider.createCheckout({
+  return paymentProvider.createCheckout({
     orderId,
     items: orderItems.map((orderItem) => ({
       name: `${orderItem.productVariant.product.name} - ${orderItem.productVariant.name}`,
