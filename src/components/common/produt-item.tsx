@@ -10,17 +10,20 @@ interface ProductItemProps {
     variants: (typeof productVariantTable.$inferSelect)[];
   };
   textContainerClasseName?: string;
+  tabIndex?: number;
 }
 
 const ProductItem = ({
   product,
   textContainerClasseName,
+  tabIndex,
 }: ProductItemProps) => {
   const firstVariant = product.variants[0];
   return (
     <Link
       href={`/product-variant/${firstVariant.slug}`}
       className="flex flex-col gap-4"
+      tabIndex={tabIndex}
     >
       <Image
         src={firstVariant.imageUrl}

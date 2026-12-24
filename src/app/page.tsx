@@ -7,18 +7,20 @@ import { Header } from "@/components/common/header";
 import ProductList from "@/components/common/product-list";
 import { db } from "@/db";
 import { productTable } from "@/db/schema";
+import { getBestSellingProducts } from "@/helpers/best-selling-products";
+
+export const revalidate = 3600;
+
+const PRODUCTS_PER_LIST = 10;
 
 export default async function Home() {
-  const products = await db.query.productTable.findMany({
-    with: {
-      variants: true,
-    },
-  });
+  const bestSellingProducts = await getBestSellingProducts(PRODUCTS_PER_LIST);
 
   const categories = await db.query.categoryTable.findMany({});
 
   const newlyCreatedProducts = await db.query.productTable.findMany({
-    orderBy: [desc(productTable.createdAt)],
+    orderBy: [desc(productTable.createdAt), desc(productTable.id)],
+    limit: PRODUCTS_PER_LIST,
     with: {
       variants: true,
     },
@@ -39,7 +41,11 @@ export default async function Home() {
           />
         </div>
 
-        <ProductList title="Produtos mais vendidos" products={products} />
+        <ProductList
+          title="Produtos mais vendidos"
+          products={bestSellingProducts}
+          autoScroll
+        />
 
         <div className="px-5">
           <CategorySelector categories={categories} />
@@ -56,7 +62,11 @@ export default async function Home() {
           />
         </div>
 
-        <ProductList products={newlyCreatedProducts} title="Novos Produtos" />
+        <ProductList
+          title="Novos Produtos"
+          products={newlyCreatedProducts}
+          autoScroll
+        />
         <Footer />
       </div>
     </>
