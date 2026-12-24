@@ -3,16 +3,14 @@ import { redirect } from "next/navigation";
 
 import Footer from "@/components/common/footer";
 import { Header } from "@/components/common/header";
-import FinishOrderButton from "./components/finish-order-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
 import { calculateCartTotalInCents } from "@/helpers/cart";
-
-
+import { auth } from "@/lib/auth";
 
 import { formatAddress } from "../helpers/address";
-import { auth } from "@/lib/auth";
 import CartSummary from "../identification/components/cart-summary";
+import FinishOrderButton from "./components/finish-order-button";
 
 
 const ConfirmationPage = async () => {
