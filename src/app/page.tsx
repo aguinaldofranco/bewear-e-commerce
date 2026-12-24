@@ -58,7 +58,7 @@ export default async function Home() {
             width={0}
             height={0}
             sizes="100vw"
-            className="h-auto w-full"
+            className="aspect-[393/460] h-auto w-full object-cover object-top"
           />
         </div>
 
