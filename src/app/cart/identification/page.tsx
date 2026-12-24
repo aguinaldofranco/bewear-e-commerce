@@ -9,8 +9,8 @@ import { shippingAddressTable } from "@/db/schema";
 import { calculateCartTotalInCents } from "@/helpers/cart";
 import { auth } from "@/lib/auth";
 
-import CartSummary from "./components/cart-summary";
 import Addresses from "./components/addresses";
+import CartSummary from "./components/cart-summary";
 
 const IdentificationPage = async () => {
   const session = await auth.api.getSession({
