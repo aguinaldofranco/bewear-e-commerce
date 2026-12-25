@@ -12,8 +12,6 @@ import formatCentsToUSD from "@/helpers/money";
 import ProductActions from "./componets/product-actions";
 import VariantSelector from "./componets/variant-selector";
 
-
-
 interface ProductVariantPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -42,42 +40,46 @@ const ProductVariantPage = async ({ params }: ProductVariantPageProps) => {
   return (
     <>
       <Header />
-      <div className="flex flex-col space-y-6">
-        <Image
-          src={productVariant.imageUrl}
-          alt={productVariant.name}
-          sizes="100vw"
-          height={0}
-          width={0}
-          className="h-auto w-full object-cover"
-        />
-
-        <div className="px-5">
-          <VariantSelector
-            selectedVariantSlug={productVariant.slug}
-            variants={productVariant.product.variants}
+      <div className="flex flex-col space-y-6 lg:space-y-12">
+        <div className="flex flex-col gap-6 lg:mx-auto lg:grid lg:w-full lg:max-w-7xl lg:grid-cols-2 lg:gap-12 lg:px-10">
+          <Image
+            src={productVariant.imageUrl}
+            alt={productVariant.name}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            height={0}
+            width={0}
+            className="h-auto w-full object-cover lg:rounded-3xl"
           />
-        </div>
 
-        <div className="px-5">
-          {/* DESCRIÇÃO */}
-          <h2 className="text-lg font-semibold">
-            {productVariant.product.name}
-          </h2>
-          <h3 className="text-muted-foreground text-sm">
-            {productVariant.name}
-          </h3>
-          <h3 className="text-lg font-semibold">
-            {formatCentsToUSD(productVariant.priceInCents)}
-          </h3>
-        </div>
+          <div className="flex flex-col space-y-6 lg:justify-center">
+            <div className="px-5 lg:px-0">
+              <VariantSelector
+                selectedVariantSlug={productVariant.slug}
+                variants={productVariant.product.variants}
+              />
+            </div>
 
-        <ProductActions productVariantId={productVariant.id} />
+            <div className="px-5 lg:px-0">
+              {/* DESCRIÇÃO */}
+              <h2 className="text-lg font-semibold lg:text-2xl">
+                {productVariant.product.name}
+              </h2>
+              <h3 className="text-muted-foreground text-sm">
+                {productVariant.name}
+              </h3>
+              <h3 className="text-lg font-semibold lg:text-2xl">
+                {formatCentsToUSD(productVariant.priceInCents)}
+              </h3>
+            </div>
 
-        <div className="px-5">
-          <p className="text-shadow-amber-600">
-            {productVariant.product.description}
-          </p>
+            <ProductActions productVariantId={productVariant.id} />
+
+            <div className="px-5 lg:px-0">
+              <p className="text-shadow-amber-600">
+                {productVariant.product.description}
+              </p>
+            </div>
+          </div>
         </div>
 
         <ProductList title="Talvez você goste" products={likelyProducts} />

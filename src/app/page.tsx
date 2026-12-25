@@ -1,6 +1,6 @@
 import { desc } from "drizzle-orm";
-import Image from "next/image";
 
+import Banner from "@/components/common/banner";
 import CategorySelector from "@/components/common/category-selector";
 import Footer from "@/components/common/footer";
 import { Header } from "@/components/common/header";
@@ -29,15 +29,13 @@ export default async function Home() {
   return (
     <>
       <Header />
-      <div className="space-y-6">
-        <div className="px-5">
-          <Image
-            src="/banner-01.png"
-            alt="Leve uma vida com  ESTILO"
-            width={0}
-            height={0}
-            sizes="100vw"
-            className="h-auto w-full"
+      <div className="space-y-6 lg:space-y-12">
+        <div className="page-container">
+          <Banner
+            mobileSrc="/banner-01.png"
+            desktopSrc="/banner-1-desktop.png"
+            alt="Leve uma vida com estilo"
+            priority
           />
         </div>
 
@@ -47,21 +45,18 @@ export default async function Home() {
           autoScroll
         />
 
-        <div className="px-5">
+        <div className="page-container">
           <CategorySelector categories={categories} />
         </div>
 
-        <div className="px-5">
-          <Image
-            src="/banner-02.png"
+        <div className="page-container">
+          <Banner
+            mobileSrc="/banner-02.png"
+            desktopSrc="/banner-2-desktop.png"
             alt="Seja autêntico, seja você mesmo"
-            width={0}
-            height={0}
-            sizes="100vw"
-            className="aspect-[393/460] h-auto w-full object-cover object-top"
+            className="aspect-[393/460] object-cover object-top"
           />
         </div>
-
         <ProductList
           title="Novos Produtos"
           products={newlyCreatedProducts}

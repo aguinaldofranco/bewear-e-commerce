@@ -30,12 +30,12 @@ const ProductItem = ({
         alt={firstVariant.name}
         width={0}
         height={0}
-        sizes="100vw"
+        sizes="(min-width: 1024px) 25vw, 100vw"
         className="h-auto w-full rounded-3xl"
       />
       <div
         className={cn(
-          "flex max-w-[200px] flex-col gap-1",
+          "flex max-w-[200px] flex-col gap-1 lg:max-w-full",
           textContainerClasseName,
         )}
       >

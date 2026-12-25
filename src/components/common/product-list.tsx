@@ -21,7 +21,7 @@ const ProductList = ({
 }: ProductListProps) => {
   return (
     <div className="space-y-6">
-      <h3 className="px-5 font-semibold">{title}</h3>
+      <h3 className="page-container font-semibold lg:text-xl">{title}</h3>
       {autoScroll ? (
         <div className="w-full overflow-hidden motion-reduce:overflow-x-auto">
           <div
@@ -38,7 +38,10 @@ const ProductList = ({
                 )}
               >
                 {products.map((product) => (
-                  <div key={product.id} className="w-[200px] shrink-0">
+                  <div
+                    key={product.id}
+                    className="w-[200px] shrink-0 lg:w-[260px]"
+                  >
                     <ProductItem
                       product={product}
                       tabIndex={isCopy ? -1 : undefined}
@@ -50,9 +53,11 @@ const ProductList = ({
           </div>
         </div>
       ) : (
-        <div className="flex w-full gap-4 overflow-x-auto px-5 [&::-webkit-scrollbar]:hidden">
+        <div className="page-container flex gap-4 overflow-x-auto [&::-webkit-scrollbar]:hidden">
           {products.map((product) => (
-            <ProductItem key={product.id} product={product} />
+            <div key={product.id} className="lg:w-[260px] lg:shrink-0">
+              <ProductItem product={product} />
+            </div>
           ))}
         </div>
       )}

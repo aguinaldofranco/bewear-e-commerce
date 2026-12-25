@@ -118,6 +118,10 @@
   --sidebar-ring: oklch(0.541 0.281 293.009);
 }
 
+@utility page-container {
+  @apply mx-auto w-full max-w-7xl px-5 lg:px-10;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

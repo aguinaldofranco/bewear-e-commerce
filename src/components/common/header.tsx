@@ -20,15 +20,40 @@ import Cart from "./cart";
 export const Header = () => {
   const { data: session } = authClient.useSession();
   return (
-    <header className="flex items-center justify-between p-5">
+    <header className="page-container flex items-center justify-between py-5">
       <Link href="/">
-        <Image src="/Logo.svg" alt="logo da BEWEAR" width={100} height={26.14} />
+        <Image
+          src="/Logo.svg"
+          alt="logo da BEWEAR"
+          width={100}
+          height={26.14}
+        />
       </Link>
 
       <div className="flex items-center gap-x-2">
+        <div className="hidden items-center gap-x-3 lg:flex">
+          {session?.user ? (
+            <>
+              <span className="text-sm font-medium">
+                Olá, {session.user.name?.split(" ")[0]}
+              </span>
+              <Button variant="outline" onClick={() => authClient.signOut()}>
+                <LogOutIcon />
+                Sair
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" asChild>
+              <Link href="/authentication">
+                <LogInIcon />
+                Entrar
+              </Link>
+            </Button>
+          )}
+        </div>
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon">
+            <Button variant="outline" size="icon" className="lg:hidden">
               <MenuIcon />
             </Button>
           </SheetTrigger>
@@ -80,7 +105,7 @@ export const Header = () => {
             </div>
           </SheetContent>
         </Sheet>
-        <Cart/>
+        <Cart />
       </div>
     </header>
   );

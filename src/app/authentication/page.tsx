@@ -8,7 +8,7 @@ const Authentication = () => {
   return (
     <>
       <Header />
-      <div className="flex w-full flex-col gap-6 p-5">
+      <div className="flex w-full flex-col gap-6 p-5 md:mx-auto md:max-w-lg md:py-12">
         <Tabs defaultValue="sign-in">
           <TabsList>
             <TabsTrigger value="sign-in">Entrar</TabsTrigger>

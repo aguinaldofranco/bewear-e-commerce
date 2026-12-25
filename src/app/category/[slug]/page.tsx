@@ -28,9 +28,9 @@ const CategoryPage = async ({ params }: CategoryPageProps) => {
   return (
     <>
       <Header />
-      <div className="space-y-6 px-5">
-        <h2 className="font-semibold text-xl">{category.name}</h2>
-        <div className="grid grid-cols-2 gap-4">
+      <div className="page-container space-y-6 pb-12">
+        <h2 className="text-xl font-semibold lg:text-2xl">{category.name}</h2>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {products.map((product) => (
             <ProductItem key={product.id} product={product} textContainerClasseName="max-w-full" />
           ))}
