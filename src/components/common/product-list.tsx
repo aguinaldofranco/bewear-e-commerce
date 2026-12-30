@@ -40,7 +40,7 @@ const ProductList = ({
                 {products.map((product) => (
                   <div
                     key={product.id}
-                    className="w-[200px] shrink-0 lg:w-[260px]"
+                    className="w-[150px] shrink-0 lg:w-[260px]"
                   >
                     <ProductItem
                       product={product}
