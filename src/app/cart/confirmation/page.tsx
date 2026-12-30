@@ -43,7 +43,7 @@ const ConfirmationPage = async () => {
     redirect("/cart/identification");
   }
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <Header />
       <div className="page-container grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
         <Card>
@@ -72,7 +72,7 @@ const ConfirmationPage = async () => {
           }))}
         />
       </div>
-      <div className="mt-12">
+      <div className="mt-auto pt-12">
         <Footer />
       </div>
     </div>

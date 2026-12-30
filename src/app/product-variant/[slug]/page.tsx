@@ -40,7 +40,7 @@ const ProductVariantPage = async ({ params }: ProductVariantPageProps) => {
   return (
     <>
       <Header />
-      <div className="flex flex-col space-y-6 lg:space-y-12">
+      <div className="flex flex-1 flex-col space-y-6 lg:space-y-12">
         <div className="flex flex-col gap-6 lg:mx-auto lg:grid lg:w-full lg:max-w-7xl lg:grid-cols-2 lg:gap-12 lg:px-10">
           <Image
             src={productVariant.imageUrl}
