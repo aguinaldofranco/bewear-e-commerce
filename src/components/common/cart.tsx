@@ -53,10 +53,10 @@ export default function Cart() {
             </SheetClose>
           </div>
         ) : (
-          <div className="flex h-full flex-col px-5 pb-5">
-            <div className="flex h-full max-h-full flex-col overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col px-5 pb-5">
+            <div className="min-h-0 flex-1">
               <ScrollArea className="h-full">
-                <div className="flex h-full flex-col gap-8">
+                <div className="flex flex-col gap-8 pr-4">
                   {cart?.items.map((item) => (
                     <CartItem
                       key={item.id}
@@ -76,7 +76,7 @@ export default function Cart() {
             </div>
 
             {cart?.items && cart?.items.length > 0 && (
-              <div className="flex flex-col gap-4">
+              <div className="flex shrink-0 flex-col gap-4">
                 <Separator />
 
                 <div className="flex items-center justify-between text-xs font-medium">
