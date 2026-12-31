@@ -21,7 +21,16 @@ const getCart =  async () => {
         with: {
             items: {
                 with: {
-                    productVariant: true
+                    productVariant: {
+                        with: {
+                            product: {
+                                columns: { name: true },
+                                with: {
+                                    category: { columns: { name: true } },
+                                },
+                            },
+                        },
+                    },
                 },
             },
         },

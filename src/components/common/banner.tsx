@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { getImageProps } from "next/image";
+import Link from "next/link";
 
 interface BannerProps {
   mobileSrc: string;
@@ -7,6 +8,7 @@ interface BannerProps {
   alt: string;
   priority?: boolean;
   className?: string;
+  link?: { href: string; label: string };
 }
 
 // Uses <picture> so the browser downloads only the image for the current viewport.
@@ -16,6 +18,7 @@ const Banner = ({
   alt,
   priority,
   className,
+  link,
 }: BannerProps) => {
   const { props: desktop } = getImageProps({
     src: desktopSrc,
@@ -33,7 +36,7 @@ const Banner = ({
     priority,
   });
 
-  return (
+  const picture = (
     <picture>
       <source
         media="(min-width: 48rem)"
@@ -49,6 +52,18 @@ const Banner = ({
         )}
       />
     </picture>
+  );
+
+  if (!link) return picture;
+
+  return (
+    <Link
+      href={link.href}
+      aria-label={`${alt}. ${link.label}`}
+      className="focus-visible:ring-ring block rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+    >
+      {picture}
+    </Link>
   );
 };
 

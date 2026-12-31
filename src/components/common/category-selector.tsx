@@ -16,11 +16,10 @@ const CategorySelector = ({ categories }: CategorySelectorProps) => {
           <Button
             key={category.id}
             variant="ghost"
+            asChild
             className="rounded-full bg-white text-xs font-semibold lg:flex-1 lg:text-sm"
           >
-           <Link href={`/category/${category.slug}`}>
-            {category.name}
-           </Link>
+            <Link href={`/category/${category.slug}`}>{category.name}</Link>
           </Button>
         ))}
       </div>

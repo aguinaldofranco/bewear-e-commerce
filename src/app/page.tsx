@@ -12,11 +12,19 @@ import { getBestSellingProducts } from "@/helpers/best-selling-products";
 export const revalidate = 3600;
 
 const PRODUCTS_PER_LIST = 10;
+const BANNER_CATEGORY_SLUG = "jaquetas-moletons";
 
 export default async function Home() {
   const bestSellingProducts = await getBestSellingProducts(PRODUCTS_PER_LIST);
 
   const categories = await db.query.categoryTable.findMany({});
+  const bannerCategory = categories.find(
+    ({ slug }) => slug === BANNER_CATEGORY_SLUG,
+  );
+  const bannerLink = bannerCategory && {
+    href: `/category/${bannerCategory.slug}`,
+    label: `Comprar ${bannerCategory.name}`,
+  };
 
   const newlyCreatedProducts = await db.query.productTable.findMany({
     orderBy: [desc(productTable.createdAt), desc(productTable.id)],
@@ -36,6 +44,7 @@ export default async function Home() {
             desktopSrc="/banner-1-desktop.png"
             alt="Leve uma vida com estilo"
             priority
+            link={bannerLink}
           />
         </div>
 
@@ -45,7 +54,8 @@ export default async function Home() {
           autoScroll
         />
 
-        <div className="page-container">
+        <div className="page-container space-y-6">
+          <h3 className="font-semibold lg:text-xl">Categorias</h3>
           <CategorySelector categories={categories} />
         </div>
 
@@ -55,6 +65,7 @@ export default async function Home() {
             desktopSrc="/banner-2-desktop.png"
             alt="Seja autêntico, seja você mesmo"
             className="aspect-[393/460] object-cover object-top"
+            link={bannerLink}
           />
         </div>
         <ProductList

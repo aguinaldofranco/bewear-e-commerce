@@ -14,7 +14,8 @@ interface CartItemProps {
   id: string;
   productName: string;
   productVariantId: string;
-  productVariantName: string;
+  productVariantColor: string;
+  categoryName: string;
   productVariantImageUrl: string;
   productVariantPriceInCents: number;
   quantity: number;
@@ -23,7 +24,8 @@ const CartItem = ({
   id,
   productName,
   productVariantId,
-  productVariantName,
+  productVariantColor,
+  categoryName,
   productVariantImageUrl,
   productVariantPriceInCents,
   quantity,
@@ -82,21 +84,34 @@ const CartItem = ({
   };
 
   return (
-    <div className="flex items-center justify-between" data-id={id}>
-      <div className="flex items-center gap-4">
-        <Image
-          src={productVariantImageUrl}
-          alt={productVariantName}
-          width={78}
-          height={78}
-          className="rounded-lg"
-        />
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold">{productName}</p>
-          <p className="text-muted-foreground text-xs font-medium">
-            {productVariantName}
-          </p>
-          <div className="flex w-[100px] items-center justify-between rounded-lg border p-1">
+    <div className="flex items-center gap-3 sm:gap-4" data-id={id}>
+      <Image
+        src={productVariantImageUrl}
+        alt={`${productName} - ${productVariantColor}`}
+        width={78}
+        height={78}
+        className="size-[78px] shrink-0 rounded-lg object-cover"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-sm font-semibold">{productName}</p>
+            <p className="text-muted-foreground text-xs font-medium">
+              Cor: {productVariantColor}
+            </p>
+            <p className="text-muted-foreground text-xs">{categoryName}</p>
+          </div>
+          <Button
+            className="shrink-0"
+            variant="outline"
+            size="icon"
+            onClick={handleDeleteClick}
+          >
+            <TrashIcon />
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex w-[88px] shrink-0 items-center justify-between rounded-lg border p-1">
             <Button className="h-4 w-4" variant="ghost" onClick={handleDecreaseQuantity}>
               <MinusIcon />
             </Button>
@@ -105,15 +120,10 @@ const CartItem = ({
               <PlusIcon />
             </Button>
           </div>
+          <p className="text-sm font-bold whitespace-nowrap">
+            {formatCentsToUSD(productVariantPriceInCents)}
+          </p>
         </div>
-      </div>
-      <div className="flex flex-col items-end justify-center gap-2">
-          <Button variant="outline" size="icon" onClick={handleDeleteClick}>
-          <TrashIcon />
-        </Button>
-        <p className="text-sm font-bold">
-          {formatCentsToUSD(productVariantPriceInCents)}
-        </p>
       </div>
     </div>
   );

@@ -18,11 +18,11 @@ const VariantSelector = ({
         <Link
           href={`/product-variant/${variant.slug}`}
           key={variant.id}
-          className={
+          className={`rounded-xl border-2 ${
             selectedVariantSlug === variant.slug
-              ? "border-primary rounded-xl border-2"
-              : ""
-          }
+              ? "border-primary"
+              : "border-transparent"
+          }`}
         >
           <Image
             width={68}

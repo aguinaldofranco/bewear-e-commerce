@@ -32,7 +32,7 @@ export default function Cart() {
           <ShoppingBasketIcon />
         </Button>
       </SheetTrigger>
-      <SheetContent>
+      <SheetContent className="w-[90%]">
         <SheetHeader>
           <SheetTitle>Carrinho</SheetTitle>
         </SheetHeader>
@@ -62,8 +62,9 @@ export default function Cart() {
                       key={item.id}
                       id={item.id}
                       productVariantId={item.productVariant.id}
-                      productName={item.productVariant.name}
-                      productVariantName={item.productVariant.name}
+                      productName={item.productVariant.product.name}
+                      categoryName={item.productVariant.product.category.name}
+                      productVariantColor={item.productVariant.color}
                       productVariantImageUrl={item.productVariant.imageUrl}
                       productVariantPriceInCents={
                         item.productVariant.priceInCents
